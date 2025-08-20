@@ -1,0 +1,44 @@
+@startuml
+!define RECTANGLE class
+
+skinparam rectangle {
+    BackgroundColor<<Medical>> #E6F9FF
+    BorderColor<<Medical>> #3399CC
+    BackgroundColor<<Fintech>> #FFF9E6
+    BorderColor<<Fintech>> #E1B800
+    BackgroundColor<<Pharma>> #F2FFE6
+    BorderColor<<Pharma>> #7FB800
+    BackgroundColor<<Devices>> #F9E6F2
+    BorderColor<<Devices>> #B83395
+    BackgroundColor<<Analytics>> #F3F6FB
+    BorderColor<<Analytics>> #4969A5
+    BackgroundColor<<DataMart>> #EDEDED
+    BorderColor<<DataMart>> #888888
+}
+
+actor "Бизнес-пользователь" as User
+
+rectangle "Медицинский домен" <<Medical>> as Med
+rectangle "Финтех-домен" <<Fintech>> as Fin
+rectangle "Фармацевтический домен" <<Pharma>> as Pharma
+rectangle "Домен медицинского оборудования" <<Devices>> as Devices
+rectangle "Домен аналитики и ИИ" <<Analytics>> as Analytics
+rectangle "Домен витрины данных\n(Портал самообслуживания)" <<DataMart>> as DataMart
+
+User --> DataMart : Запросы на отчёты и данные
+
+Med --> DataMart : Обезличенные медицинские данные
+Fin --> DataMart : Финансовые данные
+Pharma --> DataMart : Данные о лекарствах и запасах
+Devices --> DataMart : Данные с оборудования
+Analytics --> DataMart : Аналитические отчёты, прогнозы
+
+Med --> Analytics : Операционные данные для ML/AI
+Fin --> Analytics : Финансовые данные для аналитики
+
+note right of DataMart
+    DataMart — точка входа для пользователей,
+    агрегирует данные из всех доменов.
+end note
+
+@enduml

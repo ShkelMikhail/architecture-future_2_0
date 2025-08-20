@@ -1,0 +1,41 @@
+@startuml
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+' Actors
+Person(business_user, "Бизнес-пользователь", "Использует портал для построения и анализа отчетов")
+
+' System boundary
+System_Boundary(b2, "Architectura 2.0") {
+    Container(portal, "Портал витрины данных", "Web-приложение", "Доступ к отчетам, построение отчетов по данным из разных доменов")
+    Container(bi, "BI-платформа", "Power BI / Аналитика", "Платформа для визуализации и анализа данных")
+    Container(dwh, "DWH (новое поколение)", "Cloud DWH / MPP", "Хранение агрегированных и доменных бизнес-данных")
+    Container(api, "Интеграционный слой", "API Gateway / ESB / Event Bus", "Оркестрация и маршрутизация данных между доменами")
+    Container(fintech, "Финтех-сервисы", "Golang/Java сервисы", "Работа с финансовыми продуктами и историями")
+    Container(med, "Медицинские сервисы", "Микросервисы", "Управление операционной деятельностью клиник (без мед. карт)")
+    Container(pharma, "Фармацевтический сервис", "Микросервис", "Управление данными фармацевтики")
+    Container(devices, "Сервис мед. оборудования", "Микросервис", "Данные с мед. устройств и оборудования")
+    Container(ai, "Сервис ИИ-аналитики", "Python/ML сервисы", "Медицинская и бизнес-аналитика")
+    Container(legacy_dwh, "Legacy DWH", "SQL Server 2008", "Старое хранилище, подлежит миграции")
+}
+
+' Relationships 
+Rel(business_user, portal, "Запрос и просмотр отчетов", "https")
+Rel(portal, bi, "Запросы к BI")
+Rel(bi, dwh, "Получение данных")
+Rel(portal, api, "Запросы к доменным сервисам", "REST/HTTPS")
+Rel(api, fintech, "Данные финтех-домена", "REST/Events")
+Rel(api, med, "Операционные данные клиник", "REST/Events")
+Rel(api, pharma, "Данные фармацевтики", "REST/Events")
+Rel(api, devices, "Данные оборудования", "REST/Events")
+Rel(api, ai, "Запрос аналитики", "REST/Events")
+
+Rel(fintech, dwh, "Отправка финансовых данных", "ETL/Streaming")
+Rel(med, dwh, "Отправка операционных данных (без мед. карт)", "ETL/Streaming")
+Rel(pharma, dwh, "Отправка фармацевтических данных", "ETL/Streaming")
+Rel(devices, dwh, "Технические и эксплуатационные данные", "ETL/Streaming")
+Rel(dwh, api, "Обеспечение данных для витрины и сервисов", "REST/SQL")
+
+Rel(legacy_dwh, dwh, "Миграция/синхронизация", "ETL")
+
+@enduml
+
